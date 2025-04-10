@@ -1,2 +1,2 @@
 # Resistance-to-antibiotics
-Python- Project 
+Finding the resistance genes present in fastq files

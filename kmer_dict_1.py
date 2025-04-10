@@ -9,7 +9,7 @@ class Raw_reads:
     def __init__(self):
         """Initialise instance variable to store sequences"""
         self.sequences = []
-        self.kmers_dict = {}
+        #self.kmers_dict = {}
 
     def raw_reads(self, filename):
 
@@ -51,7 +51,8 @@ class Raw_reads:
         
         except Exception as e:
             print(f"Error writing to file '{filename}' : {e}")
-
+                
+'''
     def kmer_dict_per_sequence(self, sequences, k_size):
         """Return a dictionary of kmers mapped to specific sequences"""
         kmer_counts = {} 
@@ -69,17 +70,18 @@ class Raw_reads:
                 # kmer_counts[kmer][seq_index] += 1
             
             return kmer_counts
-        
+   '''     
 
 reader = Raw_reads()
 reads = reader.raw_reads("Raw_read_fastq.txt")
 reader.save("all_raw_read_kmers.txt")
 
+'''
 with open("all_raw_read_kmers.txt", "r") as infile:
     for line in infile:
         kmercounts = reader.kmer_dict_per_sequence(line, 19)
         print(len(kmercounts))
-        
+   '''     
         
 
 
@@ -135,7 +137,7 @@ fasta.load("resistance_genes.fsa")
 sequences = fasta.sequences
 
 ### Check if kmers from RAW READS are in RESISTANCE GENES sequences ###
-
+'''
 kmer_hit = {}  # Track which kmer was found in which sequences
 
 for kmer in kmer_counts:
@@ -148,3 +150,4 @@ for i, (kmer, indices) in enumerate(kmer_hit.items()):
     print(f"{kmer} found in resistance gene sequence(s): {indices}")
     if i == 9:  # Limit output
         break
+        '''

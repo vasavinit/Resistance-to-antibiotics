@@ -114,8 +114,3 @@ output_path = os.path.join(os.path.dirname(fasta_path), "dictionary_out2.txt")
 
 with open(output_path, "w") as outfile:
     print(dictionary, file=outfile)
-
-'''   
-with open("dictionary_out2", "w") as outfile:
-    print(dictionary, file = outfile)
-'''

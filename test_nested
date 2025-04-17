@@ -1,0 +1,120 @@
+
+import os 
+from tqdm import tqdm
+
+class Fasta:
+
+    def __init__(self):
+        """Initialize instance variables to store headers and sequences."""
+        self.headers = []
+        self.sequences = []
+
+    def load(self, filename):
+        """Loads a FASTA file and parses headers and sequences into instance lists."""
+        self.headers = []
+        self.sequences = []
+        current_sequence = ""
+
+        if not os.path.isabs(filename):
+            filename = os.path.abspath(filename)
+
+        try:
+            with open(filename, "r") as file:
+                for line in file:
+                    line = line.strip()
+                    if line.startswith(">"):
+                        if current_sequence:  # Store previous sequence before new header
+                            self.sequences.append(current_sequence)
+                            current_sequence = ""
+                        self.headers.append(line)  # Store new header
+                    else:
+                        current_sequence += line  # Append sequence
+
+            if current_sequence:  # Store last sequence
+                self.sequences.append(current_sequence)
+            
+             # Check if no headers were found and raise an exception
+            if not self.headers:
+                raise Exception(f"Error: No headers found in the file '{filename}'.")
+
+        except FileNotFoundError:
+            raise FileNotFoundError(f"Error: File '{filename}' not found.")  # This raises the error instead of printing it.
+        except Exception as e:
+            raise Exception(f"Error reading file '{filename}': {e}")
+        
+
+class Raw_reads:
+        
+    def __init__(self):
+        """Initialise instance variable to store sequences"""
+        self.sequences = []
+
+    def raw_reads(self, filename):
+
+        current_sequence = ""
+        flag = False
+
+        try:
+            with open(filename, "r") as file:
+                for line in file:
+                    line = line.strip()
+                    if line.startswith("@"):
+                        flag = True
+                        current_sequence = ""
+
+                    elif line.startswith("+"):
+                            flag = False
+                            if current_sequence:
+                                self.sequences.append(current_sequence)
+
+                    elif flag:
+                        current_sequence += line  # Collect sequence lines 
+            
+            if current_sequence and flag:           # In case the file ends before we hit another "+"
+                self.sequences.append(current_sequence)
+
+        except FileNotFoundError:
+            raise FileNotFoundError(f"Error: File '{filename}' not found.")
+        
+        return self.sequences
+    
+        
+### Get fasta and raw read sequences        
+fasta = Fasta()
+fasta.load("Project_2/resistance_genes.fsa")
+sequences = fasta.sequences
+headers = fasta.headers
+
+reader = Raw_reads()
+reader.raw_reads("Project_2/Raw_read_fastq.txt")
+raw_sequences = reader.sequences
+
+        
+### Create Dictionary of kmers from fasta genes and see if our raw reads are present in this dictionary (use a counter)
+kmer_length = 19
+nested_dict = {}
+#kmer_lookup = {}
+
+for header, sequence in zip(fasta.headers, fasta.sequences):
+    nested_dict[header] = {}                                     # Create an empty dictionary for each gene header
+    for i in range(len(sequence) - kmer_length + 1):
+        kmer = sequence[i:i + kmer_length]
+        nested_dict[header][kmer] = 0                             # initialise count for each kmer 
+ 
+### This is very slow 
+for raw_seq in tqdm(raw_sequences):
+    for i in range(len(raw_seq) - kmer_length + 1):
+        kmer = raw_seq[i:i + kmer_length]
+        for header in nested_dict:
+            if kmer in nested_dict[header]:
+                nested_dict[header][kmer] += 1
+
+## Might need to change this to save to the correct location 
+
+fasta_path = "Project_2/resistance_genes.fsa"
+output_path = os.path.join(os.path.dirname(fasta_path), "dictionary_nested2.txt")
+
+with open(output_path, "w") as outfile:
+    print(nested_dict, file=outfile)
+
+

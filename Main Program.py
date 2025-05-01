@@ -1,6 +1,6 @@
-
-from tqdm import tqdm
 import gzip
+import re
+from tqdm import tqdm
 
 ### Loads AMR genes from a FASTA file, cut into kmers, store in a dictionary
 def load_amr_kmers(fasta_file):
@@ -11,7 +11,7 @@ def load_amr_kmers(fasta_file):
         gene_id = None
         res_seq = []
 
-        for line in tqdm(infile, desc="Processing reads", unit="line"):    # Shows process 
+        for line in tqdm(infile, desc="Processing reads", unit="line"):    
             line = line.strip()
             if line.startswith('>'):
                 if gene_id: 
@@ -37,7 +37,6 @@ def add_kmers(full_sequence, gene_id, kmer_data, k=19):
         kmer = full_sequence[i:i + k]
         if kmer not in kmer_data:
             kmer_data[kmer] = {
-                "count": 0,
                 "locations": []
             }
         kmer_data[kmer]["locations"].append((gene_id, i)) # add location and position 
@@ -55,29 +54,42 @@ def init_tracking(gene_lengths):
         }
     return tracking
 
-### Find kmers in raw reads and update their counts in the kmer_dict 
-def findSequenceMatch(rawseq: str, kmer_dict: dict, tracking: dict):
-    sp = 0   # start position
-    ep = 19  # End position 
+def findSequenceMatch(rawseq, kmer_dict, tracking, gene_lengths, K=19):
+    gene_bases_covered = {}  # Tracks which gene base positions are hit per read
+    read_bases_covered = set()  # Tracks which positions in rawseq are hit
 
-    while ep <= len(rawseq):
-        seq = rawseq[sp:ep]
-        
+    for i in range(len(rawseq) - K + 1):
+        seq = rawseq[i:i + K]
         if seq in kmer_dict:
-            kmer_dict[seq]["count"] += 1
-            
-            # update coverage based on where the kmer was found in the reference
             for gene_id, pos in kmer_dict[seq]["locations"]:
-                for i in range(pos, pos + 19):
-                    if pos < len(tracking[gene_id]["coverage_array"]):
-                        tracking[gene_id]["coverage_array"][pos] += 1
+                if gene_id not in gene_bases_covered:
+                    gene_bases_covered[gene_id] = set()
+                for j in range(pos, pos + K):
+                    if 0 <= j < gene_lengths[gene_id]:
+                        gene_bases_covered[gene_id].add(j)  # Only added once per base, per read
 
-        sp += 1  # Move to the next sliding window
-        ep += 1
+            for j in range(i, i + K):
+                if 0 <= j < len(rawseq):
+                    read_bases_covered.add(j)
+
+    base_coverage = len(read_bases_covered) / len(rawseq)
+
+    if base_coverage <= 0.9:
+        return 0
+
+    for gene_id, positions in gene_bases_covered.items():
+        for j in positions:
+            tracking[gene_id]["coverage_array"][j] += 1
+
+    return 1
+
+def reverse_complement(seq):
+    complement = str.maketrans("ACGTacgt", "TGCAtgca")
+    return seq.translate(complement)[::-1]
 
 ### Matches kmers from FASTQ reads against known kmer_dict, updates tracking 
 def kmermatching(fastq_file, kmer_dict, tracking):
-    with open(fastq_file,"r") as infile:  # Need to unzip somehow (Use gzip library)
+    with gzip.open(fastq_file,"rt") as infile:  # To unzip
         rawseq = ""
         for line in tqdm(infile, desc="Processing reads", unit="line"):
             line = line.strip()
@@ -86,7 +98,8 @@ def kmermatching(fastq_file, kmer_dict, tracking):
                 continue
             
             if line.startswith("+"):
-                findSequenceMatch(rawseq, kmer_dict, tracking)
+                findSequenceMatch(rawseq, kmer_dict, tracking, gene_lengths)
+                findSequenceMatch(reverse_complement(rawseq), kmer_dict, tracking, gene_lengths)
             else:
                 rawseq += line
 
@@ -105,27 +118,35 @@ def kmermatching(fastq_file, kmer_dict, tracking):
 
     return tracking
 
-def print_top_20_tracking(tracking):
-    print(f"{'Gene ID':<30} {'Depth':>10} {'Coverage %':>15}")
-    print("-" * 60)
-
-    # Create a list of (gene_id, depth, coverage_percent)
-    results = [
-        (gene_id, info["depth"], info["coverage_percent"])
-        for gene_id, info in tracking.items()
-    ]
-
-    # Sort by coverage_percent (descending)
-    results.sort(key=lambda x: x[2], reverse=True)
-
-    # Take only the top 20
-    top_20 = results[:20]
-
-    for gene_id, depth, coverage_percent in top_20:
-        print(f"{gene_id:<30} {depth:10.2f} {coverage_percent:15.2f}")
+def get_family(gene):
+    match = re.match(r"^[^\-_0-9()]+(?:\([^\)]*\))?", gene)
+    return match.group(0) if match else gene
 
 
-kmer_data, gene_lengths = load_amr_kmers("Test Project/resistance_genes.fsa")
+
+kmer_data, gene_lengths = load_amr_kmers("resistance_genes.fsa")
 tracking = init_tracking(gene_lengths)
-tracking = kmermatching("Test Project/Raw_read_fastq.txt", kmer_data, tracking)
-print_top_20_tracking(tracking)
+
+readfiles = ["Unknown3_raw_reads_1.txt.gz","Unknown3_raw_reads_2.txt.gz"]
+
+for file in readfiles:
+    tracking = kmermatching(file, kmer_data, tracking)
+
+
+# Build top hits per family
+top_by_family = {}
+for gene, stats in tracking.items():
+    family = get_family(gene)
+    if family not in top_by_family or stats["coverage_percent"] > top_by_family[family]["coverage_percent"]:
+        top_by_family[family] = {"gene": gene, **stats}
+
+# Sort and filter top hits
+sorted_top_hits = sorted(
+    [hit for hit in top_by_family.values() if hit["coverage_percent"] >= 95],
+    key=lambda x: (x["coverage_percent"], x["depth"]),
+    reverse=True
+)
+
+# Print results
+for hit in sorted_top_hits:
+    print(f"{hit['gene']}: coverage={hit['coverage_percent']:.2f}%, depth={hit['depth']:.2f}")

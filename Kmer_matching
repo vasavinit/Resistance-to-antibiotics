@@ -1,0 +1,28 @@
+def findSequenceMatch(rawseq, kmer_dict, tracking, gene_lengths, K=19):
+    gene_bases_covered = {}  # Tracks which gene base positions are hit per read
+    read_bases_covered = set()  # Tracks which positions in rawseq are hit
+
+    for i in range(len(rawseq) - K + 1):
+        seq = rawseq[i:i + K]
+        if seq in kmer_dict:
+            for gene_id, pos in kmer_dict[seq]["locations"]:
+                if gene_id not in gene_bases_covered:
+                    gene_bases_covered[gene_id] = set()
+                for j in range(pos, pos + K):
+                    if 0 <= j < gene_lengths[gene_id]:
+                        gene_bases_covered[gene_id].add(j)  # Only added once per base, per read
+
+            for j in range(i, i + K):
+                if 0 <= j < len(rawseq):
+                    read_bases_covered.add(j)
+
+    base_coverage = len(read_bases_covered) / len(rawseq)
+
+    if base_coverage <= 0.60:
+        return 0
+
+    for gene_id, positions in gene_bases_covered.items():
+        for j in positions:
+            tracking[gene_id]["coverage_array"][j] += 1
+
+    return 1

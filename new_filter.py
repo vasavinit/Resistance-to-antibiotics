@@ -78,7 +78,7 @@ def load_amr_kmers(fasta_file):
 ### Adds kmers from gene sequence to kmer_dict
 def add_kmers(full_sequence, gene_id, kmer_dict, k=19):  
     """Cut AMR gene into kmers and add to kmer dict"""  
-    for i in range(len(full_sequence) - k + 1):          #O(n*m) where n is number of lines and m is the length of the line 
+    for i in range(len(full_sequence) - k + 1):          #O(n*m) where n is number of lines and m is the length of the gene 
         kmer = full_sequence[i:i + k]
         if kmer not in kmer_dict:
             kmer_dict[kmer] = {
@@ -91,7 +91,7 @@ def add_kmers(full_sequence, gene_id, kmer_dict, k=19):
 def init_tracking(gene_lengths):
     """Tracking dictionary for coverage and depth of AMR genes"""
     tracking = {}
-    for gene_id, length in gene_lengths.items():  # the legnth of gene_lengths is a constant therefore we dont include it 
+    for gene_id, length in gene_lengths.items():  # the length of gene_lengths is a constant therefore we dont include it 
         tracking[gene_id] = {
             "coverage_array": [0] * length,
             "depth": 0,
@@ -101,23 +101,23 @@ def init_tracking(gene_lengths):
 
 
 ### Find matching kmers and add to coverage array 
-def findSequenceMatch(rawseq, kmer_dict, tracking, gene_lengths, K=19):
+def findSequenceMatch(rawseq, kmer_dict, tracking, gene_lengths, K=19):   # O(l*k*m^2)
     """Identify matching k-mers from FASTQ reads and update coverage for sufficiently matched reads."""
     gene_bases_covered = {}  # Tracks which gene base positions are hit per read
     read_bases_covered = set()  # Tracks which positions in rawseq are hit
 
-    for i in range(len(rawseq) - K + 1):                        # multiply O(l*g) L is number of lines and g is going through everyone in raw sequence
-        seq = rawseq[i:i + K]
+    for i in range(len(rawseq) - K + 1):                        # multiply O(l*g) L is number of lines and g is every character of the raw sequence (100, so we ignore)
+        seq = rawseq[i:i + K]                                   # O(l*100) = O(l)
         if seq in kmer_dict:
-            for gene_id, pos in kmer_dict[seq]["locations"]:    # O(n) of kmers in kmer dict
+            for gene_id, pos in kmer_dict[seq]["locations"]:    # O(k) where k is the number of kmers of the AMR file
                 if gene_id not in gene_bases_covered:
                     gene_bases_covered[gene_id] = set()
 
-                for j in range(pos, pos + K):                    #O(n) constant becuase we are only going over pos + K each time
+                for j in range(pos, pos + K):                    #O(length of the raw read) = Constant, ignore
                     if 0 <= j < gene_lengths[gene_id]:
                         gene_bases_covered[gene_id].add(j)  # Only added once per base, per read
             
-            for j in range(i, i + K):                            # O(n) also constant 
+            for j in range(i, i + K):                            # O(length of the raw read) = Constant, ignore 
                 if 0 <= j < len(rawseq):
                     read_bases_covered.add(j)
 
@@ -133,8 +133,8 @@ def findSequenceMatch(rawseq, kmer_dict, tracking, gene_lengths, K=19):
     if base_coverage <= 0.7:
         return 0
 
-    for gene_id, positions in gene_bases_covered.items():     #O(n) n is lengthof gene_bases_covered.items()
-        for j in positions:
+    for gene_id, positions in gene_bases_covered.items():     #O(m*m), where m is the length of the gene 
+        for j in positions:                                   #O(m), where m is the length of the gene
             tracking[gene_id]["coverage_array"][j] += 1
 
     return 1
@@ -164,7 +164,7 @@ def kmermatching(fastq_file, kmer_dict, tracking, gene_lengths):
             skip_quality = False
             line_num = 0
 
-            for line in tqdm(infile, desc="Processing reads", unit="line"):
+            for line in tqdm(infile, desc="Processing reads", unit="line"):        # O(l), where l is the number of lines in the fastq
                 line_num += 1
                 line = line.strip()
 

@@ -7,7 +7,7 @@ import os
 import matplotlib.pyplot as plt
 
 ### Loads AMR genes from a FASTA file, cut into kmers, store in a dictionary
-def load_amr_kmers(fasta_file):
+def load_amr_kmers(fasta_file):                                                         #O(n*m)
     """Loads AMR genes from a FASTA file, cut into kmers, store in a dictionary"""
     kmer_dict = {}
     gene_lengths = {}
@@ -101,15 +101,15 @@ def init_tracking(gene_lengths):
 
 
 ### Find matching kmers and add to coverage array 
-def findSequenceMatch(rawseq, kmer_dict, tracking, gene_lengths, K=19):   # O(l*k*m^2)
+def findSequenceMatch(rawseq, kmer_dict, tracking, gene_lengths, K=19):   
     """Identify matching k-mers from FASTQ reads and update coverage for sufficiently matched reads."""
     gene_bases_covered = {}  # Tracks which gene base positions are hit per read
     read_bases_covered = set()  # Tracks which positions in rawseq are hit
 
-    for i in range(len(rawseq) - K + 1):                        # multiply O(l*g) L is number of lines and g is every character of the raw sequence (100, so we ignore)
+    for i in range(len(rawseq) - K + 1):                        # multiply O(l*g) l is number of lines and g is every character of the raw sequence (100, so we ignore)
         seq = rawseq[i:i + K]                                   # O(l*100) = O(l)
         if seq in kmer_dict:
-            for gene_id, pos in kmer_dict[seq]["locations"]:    # O(k) where k is the number of kmers of the AMR file
+            for gene_id, pos in kmer_dict[seq]["locations"]:    # O(k) where k is the number of locations per kmer
                 if gene_id not in gene_bases_covered:
                     gene_bases_covered[gene_id] = set()
 
@@ -133,7 +133,7 @@ def findSequenceMatch(rawseq, kmer_dict, tracking, gene_lengths, K=19):   # O(l*
     if base_coverage <= 0.7:
         return 0
 
-    for gene_id, positions in gene_bases_covered.items():     #O(m*m), where m is the length of the gene 
+    for gene_id, positions in gene_bases_covered.items():      
         for j in positions:                                   #O(m), where m is the length of the gene
             tracking[gene_id]["coverage_array"][j] += 1
 
@@ -147,7 +147,7 @@ def reverse_complement(seq):
 
 
 ### Matches kmers from FASTQ reads against known kmer_dict, updates tracking 
-def kmermatching(fastq_file, kmer_dict, tracking, gene_lengths):
+def kmermatching(fastq_file, kmer_dict, tracking, gene_lengths):                # O(l*k*m)
     """Matches kmers from FASTQ reads against known kmer_dict, updates tracking"""
     try:
         with gzip.open(fastq_file, "rt") as infile:
@@ -250,9 +250,9 @@ def is_matching(seq_i, seq_j, threshold=100) -> bool:
     max_allowed_diff = int(len_i * ((100 - threshold) / 100))
     diff = len_j - len_i
 
-    for i in range(diff + 1):
+    for i in range(diff + 1):                      #O(i*m) , where i is the difference between the genes (worst case)
         mismatches = 0
-        for j in range(len_i):
+        for j in range(len_i):                     # O(m), where m is the length of the gene
             if seq_i[j] != seq_j[i + j]:
                 mismatches += 1
                 if mismatches > max_allowed_diff:
@@ -288,7 +288,7 @@ def main():
 
         gene_list = list(top_hits_cov.keys()) # List of genes >=95% coverage
         sub_dict = {gene: res_dict[gene] for gene in gene_list}
-        sorted_list = sorted(sub_dict.items(), key=lambda item: len(item[1]))
+        sorted_list = sorted(sub_dict.items(), key=lambda item: len(item[1]))    # O(jlog(j)), where j is number of genes > 95% coverage, 390 in our case but can be more for different AMR gene list.
         remove_list = set()
 
         for i in range(len(sorted_list) - 1):
@@ -334,7 +334,7 @@ def main():
                 pass 
         print("Removed {} genes".format(ctr))
 
-        sorted_hits = sorted(
+        sorted_hits = sorted(                          # O(hlog(h)), where h is the length of top_hits_cov
             top_hits_cov.items(),
             key=lambda item: (-item[1]["coverage_percent"], -item[1]["depth"])
             )

@@ -191,7 +191,7 @@ def findSequenceMatch(rawseq, kmer_dict, tracking, gene_lengths, K=19, threshold
 
     return 1
 
-def kmermatching(fastq_file, kmer_dict, tracking, gene_lengths):
+def kmermatching(fastq_file, kmer_dict, tracking, gene_lengths, K=19):
     """
     Process a FASTQ file to identify k-mer matches against reference genes.
     Updates gene coverage and depth based on both read orientations.
@@ -232,8 +232,8 @@ def kmermatching(fastq_file, kmer_dict, tracking, gene_lengths):
                         raise ValueError(f"Line {line_num}: '+' encountered but no sequence collected after '@' header")
                     
                     # Process both the read and its reverse complement
-                    findSequenceMatch(rawseq, kmer_dict, tracking, gene_lengths)                     
-                    findSequenceMatch(reverse_complement(rawseq), kmer_dict, tracking, gene_lengths)
+                    findSequenceMatch(rawseq, kmer_dict, tracking, gene_lengths, K=K)                     
+                    findSequenceMatch(reverse_complement(rawseq), kmer_dict, tracking, gene_lengths, K=K)
 
                     reading_seq = False
                     skip_quality = True  # Skip the quality line. 
@@ -373,7 +373,7 @@ def main():
 
         # Process each FASTQ read file.
         for file in readfiles:
-            tracking = kmermatching(file, kmer_dict, tracking, gene_lengths)
+            tracking = kmermatching(file, kmer_dict, tracking, gene_lengths, K=19)
 
         # Filter genes with sufficient coverage and remove redundant hits. 
         top_hits_cov = get_top_hits(tracking)

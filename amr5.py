@@ -338,6 +338,21 @@ def display_results(sorted_hits, resistance_headers):
         print(f"{gene:<30} {resistance_type:<40} {stats['coverage_percent']:<12.2f} {stats['depth']:<10.2f}")
     print("Total Genes Displayed:", len(sorted_hits))
 
+'''
+def plot_gene_coverages(sorted_hits):
+    """Plots coverage graphs for each gene in the sorted_hits list and saves them"""
+        for hit in sorted_top_hits:
+            fig, ax = plt.subplots()
+            gene_id = hit['gene']
+            covarray = tracking[gene_id]["coverage_array"]
+            ax.plot(range(len(covarray)), covarray, label=f"{gene_id}")
+            plt.legend()
+            plt.xlabel("Gene Position")
+            plt.ylabel("Depth")
+            plt.title(f"Coverage plot for {gene_id}")
+            plt.savefig(f"{gene_id}.png")
+            plt.close()
+'''
 
 
 def main():

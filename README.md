@@ -35,5 +35,4 @@ Although commented out, code is also included to generate plots of the depth for
 ![Image](https://github.com/user-attachments/assets/7356bd42-e2f5-4eb4-a2e2-45f9702f4f53)
 
 ## Authors
-👤 Molly Hong Minh
-👤 Vinit Nilesh Vasa
+👤 Molly Hong Minh    👤 Vinit Nilesh Vasa

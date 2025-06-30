@@ -25,3 +25,6 @@ Navigate to the parent directory containing `src/`, `test/`, and `testdata/`, th
 ```
 pytest test
 ```
+
+## Example
+An output table is generated sorted by coverage, then depth. 

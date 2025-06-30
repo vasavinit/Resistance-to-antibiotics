@@ -18,5 +18,5 @@ ensuring accurate gene detection for surveillance and diagnostic use.
 ## Run
 Navigate to `src/` containing the `core.py` file, the FASTA file and the FASTQ file/files, then execute in a terminal:
 ```
-python3 core.py <FASTA_file> <FASTQ_file>
+python3 core.py <FASTA_file> <FASTQ_file_1> <FASTQ_file_2>  # if there are 2 FASTQ files
 ```

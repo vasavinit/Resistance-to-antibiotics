@@ -1,4 +1,16 @@
 # Resistance-to-antibiotics
-Bacterial resistance to antibiotics is a growing problem, and there is many real life scenarios where it is important to understand what type antibiotics will be effective on a patient or what kind of resistance can be expected in certain bacterial populations - or even what kind of antibiotics has the farmer been feeding his pigs.  
+Antibiotic resistance is a major challenge to both public health and agriculture, driven by the increasing
+prevalence of resistant bacterial strains in both human and animal environments. Quick and accurate
+identification of antibiotic-resistant genes (ARGs) in complex biological samples—such as stool or sewage—is
+important for making informed decisions about treatment, infection control, and environmental monitoring.
 
-This project aims to identify the antibiotic resistance genes present in a metagenomics sample presented as a FASTQ file given a "database" of bacterial resistance genes present in a fasta file.
+This project aims to analyse next-generation sequencing (NGS) data in order to detect ARGs within
+metagenomic samples. Metagenomic sequencing captures genetic material from an entire microbial com-
+munity, providing a comprehensive view of the resistance genes present in a sample. The complexity of
+this dataset requires robust computational methods that can differentiate between true ARGs and similar
+non-resistant gene variants.
+
+By using a k -mer–based approach, this program compares NGS reads (FASTQ file) against a known
+database of resistance genes (FASTA file), identifying which genes are present based on sequence coverage
+and depth. Thresholds filter out unreliable matches and reduce false positives from sequencing errors,
+ensuring accurate gene detection for surveillance and diagnostic use.

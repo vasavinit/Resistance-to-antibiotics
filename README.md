@@ -20,3 +20,8 @@ Navigate to `src/` containing the `core.py` file, the FASTA file and the FASTQ f
 ```
 python3 core.py <FASTA_file> <FASTQ_file_1> <FASTQ_file_2>  # if there are 2 FASTQ files
 ```
+### Test
+Navigate to the parent directory containing `src/`, `test/`, and `testdata/`, then execute in a terminal:
+```
+pytest test
+```

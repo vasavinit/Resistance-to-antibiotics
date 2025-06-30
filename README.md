@@ -1,12 +1,11 @@
 # Resistance-to-antibiotics
 Antibiotic resistance is a major challenge to both public health and agriculture, driven by the increasing
 prevalence of resistant bacterial strains in both human and animal environments. Quick and accurate
-identification of antibiotic-resistant genes (ARGs) in complex biological samples—such as stool or sewage—is
+identification of antibiotic-resistant genes (ARGs) in complex biological samples such as stool or sewage is
 important for making informed decisions about treatment, infection control, and environmental monitoring.
 
 This project aims to analyse next-generation sequencing (NGS) data in order to detect ARGs within
-metagenomic samples. Metagenomic sequencing captures genetic material from an entire microbial com-
-munity, providing a comprehensive view of the resistance genes present in a sample. The complexity of
+metagenomic samples. Metagenomic sequencing captures genetic material from an entire microbial community, providing a comprehensive view of the resistance genes present in a sample. The complexity of
 this dataset requires robust computational methods that can differentiate between true ARGs and similar
 non-resistant gene variants.
 
@@ -34,3 +33,7 @@ An output table is generated sorted by coverage, then depth.
 Although commented out, code is also included to generate plots of the depth for each position of the gene that seems to be present in the sample. 
 
 ![Image](https://github.com/user-attachments/assets/7356bd42-e2f5-4eb4-a2e2-45f9702f4f53)
+
+## Authors
+👤 Molly Hong Minh
+👤 Vinit Nilesh Vasa

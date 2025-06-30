@@ -30,3 +30,7 @@ pytest test
 An output table is generated sorted by coverage, then depth. 
 
 ![Image](https://github.com/user-attachments/assets/233ce10e-687b-4fde-8871-7ae3d9a75c03)
+
+Although commented out, code is also included to generate plots of the depth for each position of the gene that seems to be present in the sample. 
+
+![Image](https://github.com/user-attachments/assets/7356bd42-e2f5-4eb4-a2e2-45f9702f4f53)

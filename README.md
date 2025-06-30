@@ -10,7 +10,7 @@ munity, providing a comprehensive view of the resistance genes present in a samp
 this dataset requires robust computational methods that can differentiate between true ARGs and similar
 non-resistant gene variants.
 
-By using a k -mer–based approach, this program compares NGS reads (FASTQ file) against a known
+By using a k-mer based approach, this program compares NGS reads (FASTQ file) against a known
 database of resistance genes (FASTA file), identifying which genes are present based on sequence coverage
 and depth. Thresholds filter out unreliable matches and reduce false positives from sequencing errors,
 ensuring accurate gene detection for surveillance and diagnostic use.

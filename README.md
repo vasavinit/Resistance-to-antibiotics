@@ -28,4 +28,5 @@ pytest test
 
 ## Example
 An output table is generated sorted by coverage, then depth. 
+
 ![Image](https://github.com/user-attachments/assets/233ce10e-687b-4fde-8871-7ae3d9a75c03)

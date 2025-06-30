@@ -14,3 +14,5 @@ By using a k-mer based approach, this program compares NGS reads (FASTQ file) ag
 database of resistance genes (FASTA file), identifying which genes are present based on sequence coverage
 and depth. Thresholds filter out unreliable matches and reduce false positives from sequencing errors,
 ensuring accurate gene detection for surveillance and diagnostic use.
+
+## Run

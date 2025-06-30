@@ -1,2 +1,2 @@
 # Resistance-to-antibiotics
-Finding the resistance genes present in fastq files
+Bacterial resistance to antibiotics is a growing problem, and there is many real life scenarios where it is important to understand what type antibiotics will be effective on a patient or what kind of resistance can be expected in certain bacterial populations - or even what kind of antibiotics has the farmer been feeding his pigs.

@@ -1,4 +1,4 @@
-# Resistance-to-antibiotics
+# Resistance to antibiotics
 Antibiotic resistance is a major challenge to both public health and agriculture, driven by the increasing
 prevalence of resistant bacterial strains in both human and animal environments. Quick and accurate
 identification of antibiotic-resistant genes (ARGs) in complex biological samples such as stool or sewage is

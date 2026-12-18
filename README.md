@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
-![Version](https://img.shields.io/badge/Version-0.1.0-orange)
+[![PyPI](https://img.shields.io/pypi/v/amr-detect)](https://pypi.org/project/amr-detect/)
 
 A lightweight, dependency-free Python package for detecting
 antimicrobial resistance (AMR) genes in metagenomic sequencing
@@ -47,8 +47,6 @@ among closely related reference genes.
 ## Installation
 
 ### From PyPI
-
-Once version 0.1.0 is published:
 
 ```bash
 pip install amr-detect

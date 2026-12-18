@@ -1,4 +1,4 @@
-from src.sequence import DNASequence
+from .sequence import DNASequence
 
 def match_reads(read, kmer_index, min_match_fraction = 0.5):
     """collects candidate reference positions supported by a sequencing read"""

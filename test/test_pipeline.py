@@ -1,6 +1,6 @@
 import gzip
 import pytest
-from src.pipeline import detect_amr_genes
+from amr_detect.pipeline import detect_amr_genes
 
 
 # Helper functions

@@ -1,5 +1,5 @@
 import pytest
-from src.sequence import DNASequence
+from amr_detect.sequence import DNASequence
 
 @pytest.mark.parametrize("seq, expected", [
     ("ATGCGA", "TCGCAT"),

@@ -1,6 +1,6 @@
 import pytest
-from src.reference import ReferenceGene
-from src.kmer_index import KmerIndex
+from amr_detect.reference import ReferenceGene
+from amr_detect.kmer_index import KmerIndex
 from copy import deepcopy
 
 def test_index_construction():

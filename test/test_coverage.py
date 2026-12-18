@@ -1,6 +1,6 @@
 import pytest
-from src.reference import ReferenceGene
-from src.coverage import CoverageTracker
+from amr_detect.reference import ReferenceGene
+from amr_detect.coverage import CoverageTracker
 
 
 def test_depth_initialisation():

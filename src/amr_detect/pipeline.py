@@ -1,9 +1,9 @@
-from src.reference import parse_fasta
-from src.kmer_index import KmerIndex
-from src.reads import parse_fastq
-from src.matching import match_reads
-from src.coverage import CoverageTracker
-from src.variant_selection import select_variants
+from .reference import parse_fasta
+from .kmer_index import KmerIndex
+from .reads import parse_fastq
+from .matching import match_reads
+from .coverage import CoverageTracker
+from .variant_selection import select_variants
 import math
 
 def detect_amr_genes(reference_file, fastq_files,

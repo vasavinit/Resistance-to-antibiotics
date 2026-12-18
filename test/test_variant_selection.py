@@ -1,7 +1,7 @@
 import pytest
 
-from src.reference import ReferenceGene
-from src.variant_selection import (
+from amr_detect.reference import ReferenceGene
+from amr_detect.variant_selection import (
     jaccard_similarity,
     select_variants
 )

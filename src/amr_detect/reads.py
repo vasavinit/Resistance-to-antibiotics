@@ -1,4 +1,4 @@
-from src.sequence import DNASequence
+from .sequence import DNASequence
 import gzip
 
 class SequencingRead(DNASequence):

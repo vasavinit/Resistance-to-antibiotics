@@ -1,8 +1,8 @@
 import pytest
-from src.reference import ReferenceGene
-from src.reads import SequencingRead
-from src.kmer_index import KmerIndex
-from src.matching import match_reads
+from amr_detect.reference import ReferenceGene
+from amr_detect.reads import SequencingRead
+from amr_detect.kmer_index import KmerIndex
+from amr_detect.matching import match_reads
 
 
 def test_forward_match():

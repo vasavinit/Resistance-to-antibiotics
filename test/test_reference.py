@@ -1,5 +1,5 @@
 import pytest
-from src.reference import ReferenceGene, parse_fasta
+from amr_detect.reference import ReferenceGene, parse_fasta
 
 ### testing the class ###
 def test_reference_gene_attributes():

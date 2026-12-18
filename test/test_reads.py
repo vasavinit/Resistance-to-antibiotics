@@ -1,6 +1,6 @@
 import pytest
 import gzip
-from src.reads import SequencingRead, parse_fastq
+from amr_detect.reads import SequencingRead, parse_fastq
 
 ### testing the class ###
 def test_sequencing_read_attributes():

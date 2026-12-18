@@ -1,4 +1,4 @@
-from src.sequence import DNASequence
+from .sequence import DNASequence
 
 class ReferenceGene(DNASequence):
     # initialising the object's attributes

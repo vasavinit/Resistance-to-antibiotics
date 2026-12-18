@@ -2,7 +2,6 @@
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
-![Tests](https://img.shields.io/badge/Tests-208%20passing-brightgreen)
 ![Version](https://img.shields.io/badge/Version-0.1.0-orange)
 
 A lightweight, dependency-free Python package for detecting

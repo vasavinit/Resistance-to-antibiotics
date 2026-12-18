@@ -18,3 +18,13 @@ __pycache__/
 build/
 dist/
 *.egg-info/
+
+# Sequencing and reference datasets
+testdata/*.fastq
+testdata/*.fastq.gz
+testdata/*.fasta
+testdata/*.fq
+testdata/*.fq.gz
+testdata/*.txt.gz
+testdata/*.fsa
+testdata/*.fa

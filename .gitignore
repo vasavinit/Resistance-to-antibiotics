@@ -1,0 +1,30 @@
+# Virtual environment
+.venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# Testing
+.pytest_cache/
+
+# Python packaging
+build/
+dist/
+*.egg-info/
+
+# Sequencing and reference datasets
+testdata/*.fastq
+testdata/*.fastq.gz
+testdata/*.fasta
+testdata/*.fq
+testdata/*.fq.gz
+testdata/*.txt.gz
+testdata/*.fsa
+testdata/*.fa

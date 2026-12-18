@@ -44,32 +44,47 @@ def match_reads(read, kmer_index, min_match_fraction = 0.5):
                     read_matches[placement]["hits"] += 1
                     read_matches[placement]["positions"].update(range(position, position + k))
 
-    # getting the maximum numbers of kmer matches from the read to account for ties
-    max_hits = 0
+    # Group all candidate placements by gene ID
+    placements_by_gene = {}
 
-    for match in read_matches.values():
-        if match["hits"] > max_hits:
-            max_hits = match["hits"]
-
-    best_placements = []
-
-    # calculating the match fraction so best placements with low matching does not get included
-    match_fraction = max_hits/len(forward_kmers)
-
-    
     for placement, match in read_matches.items():
-        if max_hits == match["hits"]:
-            best_placements.append(placement)
+        gene_id = placement[0]
 
-    # if there is a tie i am rejecting the read
-    if len(best_placements) != 1:
-        return {}
+        if gene_id not in placements_by_gene:
+            placements_by_gene[gene_id] = []
 
-    elif match_fraction < min_match_fraction:
-        return {}
+        placements_by_gene[gene_id].append(placement)
 
-    else:
+    accepted_matches = {}
+
+    # Evaluate each reference gene independently
+    for gene_id, placements in placements_by_gene.items():
+
+        # Find the maximum number of matching k-mers for this gene
+        max_hits = max(
+            read_matches[placement]["hits"]
+            for placement in placements
+        )
+
+        # Calculate the matching fraction for this gene
+        match_fraction = max_hits / len(forward_kmers)
+
+        if match_fraction < min_match_fraction:
+            continue
+
+        # Identify the best placements within this gene
+        best_placements = []
+
+        for placement in placements:
+            if read_matches[placement]["hits"] == max_hits:
+                best_placements.append(placement)
+
+        # Reject ambiguous placements within the same gene
+        if len(best_placements) != 1:
+            continue
+
         best_placement = best_placements[0]
-        return{best_placement[0]: read_matches[best_placement]["positions"]}
 
+        accepted_matches[gene_id] = read_matches[best_placement]["positions"]
 
+    return accepted_matches

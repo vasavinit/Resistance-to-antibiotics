@@ -93,17 +93,20 @@ def test_tied_placements_same_gene():
 
 
 def test_tied_placements_different_genes():
-    """Testing rejection of equally supported placements across genes."""
+    """Equally good placements across genes are retained."""
 
     reference_genes = {
         "gene1": ReferenceGene("gene1", "", "ATGCTGAC"),
         "gene2": ReferenceGene("gene2", "", "CCGCTGATT")
     }
 
-    kmer_index = KmerIndex(reference_genes, k=3)
+    index = KmerIndex(reference_genes, k=3)
     read = SequencingRead("read1", "GCTGA", "IIIII")
 
-    assert match_reads(read, kmer_index) == {}
+    assert match_reads(read, index) == {
+        "gene1": {2, 3, 4, 5, 6},
+        "gene2": {2, 3, 4, 5, 6}
+    }
 
 
 def test_best_placement_different_genes():
@@ -243,3 +246,40 @@ def test_invalid_match_fraction(fraction, expected):
 
     with pytest.raises(expected):
         match_reads(read, kmer_index, fraction)
+
+def test_independent_per_gene_matching():
+    """Genes exceeding the threshold are independently retained."""
+
+    reference_genes = {
+        "gene1": ReferenceGene("gene1", "", "ATGCTGAC"),
+        "gene2": ReferenceGene("gene2", "", "AAAGCTCCC")
+    }
+
+    index = KmerIndex(reference_genes, k=3)
+    read = SequencingRead("read1", "GCTGA", "IIIII")
+
+    assert match_reads(
+        read, index, min_match_fraction=0.3
+    ) == {
+        "gene1": {2, 3, 4, 5, 6},
+        "gene2": {3, 4, 5}
+    }
+
+
+def test_independent_per_gene_matching():
+    """Genes exceeding the threshold are independently retained."""
+
+    reference_genes = {
+        "gene1": ReferenceGene("gene1", "", "ATGCTGAC"),
+        "gene2": ReferenceGene("gene2", "", "AA TGCTCCC".replace(" ", ""))
+    }
+
+    index = KmerIndex(reference_genes, k=3)
+    read = SequencingRead("read1", "GCTGA", "IIIII")
+
+    assert match_reads(
+        read, index, min_match_fraction=0.3
+    ) == {
+        "gene1": {2, 3, 4, 5, 6},
+        "gene2": {3, 4, 5}
+    }

@@ -33,8 +33,10 @@ results = detect_amr_genes(
     fastq_files,
     k=19,
     min_match_fraction=0.5,
-    min_coverage=0,
-    min_depth=0
+    min_coverage=95,
+    min_depth=10,
+    winner_takes_all = True,
+    similarity_threshold = 0.8
 )
 
 end = perf_counter()
@@ -57,3 +59,30 @@ print("-" * 67)
 
 print("Expected genes absent from reference:", expected_genes - found_genes)
 print(f"Execution time: {end - start:.2f} seconds")
+
+detected_genes = {
+    result["gene_id"]
+    for result in results
+    if result["coverage"] >= 95
+    and result["mean_depth"] >= 10
+}
+
+true_positives = detected_genes & expected_genes
+additional_genes = detected_genes - expected_genes
+missing_genes = expected_genes - detected_genes
+
+print("\nDetection summary")
+print(f"Total detected genes: {len(detected_genes)}")
+print(f"Expected genes recovered: {len(true_positives)}")
+print(f"Additional genes: {len(additional_genes)}")
+print(f"Missing genes: {len(missing_genes)}")
+
+print("\nAdditional detected genes:")
+
+for result in results:
+    if result["gene_id"] in additional_genes:
+        print(
+            f"{result['gene_id']:<35} "
+            f"{result['coverage']:>15.2f} "
+            f"{result['mean_depth']:>15.2f}"
+        )

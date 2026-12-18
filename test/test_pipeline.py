@@ -219,8 +219,8 @@ def test_unmatched_reads(tmp_path):
     assert results == []
 
 
-def test_ambiguous_read_placements(tmp_path):
-    """Testing rejection of reads matching multiple genes equally."""
+def test_shared_read_placements(tmp_path):
+    """Shared reads contribute evidence to both reference genes."""
 
     reference_file = write_fasta(
         tmp_path / "reference.fasta",
@@ -241,8 +241,18 @@ def test_ambiguous_read_placements(tmp_path):
         k=3
     )
 
-    assert results == []
-
+    assert results == [
+        {
+            "gene_id": "gene1",
+            "coverage": 100.0,
+            "mean_depth": 20.0
+        },
+        {
+            "gene_id": "gene2",
+            "coverage": 100.0,
+            "mean_depth": 20.0
+        }
+    ]
 
 def test_multiple_reference_genes(tmp_path):
     """Testing independent detection of multiple reference genes."""
@@ -467,3 +477,48 @@ def test_invalid_fastq_files(tmp_path, fastq_files, expected_error):
             tmp_path / "reference.fasta",
             fastq_files
         )
+
+def test_pipeline_variant_selection(tmp_path):
+    """Testing optional suppression of a weaker variant."""
+
+    reference_file = write_fasta(
+        tmp_path / "reference.fasta",
+        {
+            "gene1": "ATGCTGAC",
+            "gene2": "ATGCTGAA"
+        }
+    )
+
+    fastq_file = write_fastq(
+        tmp_path / "reads.fastq",
+        ["ATGCTGAC"] * 20
+    )
+
+    results = detect_amr_genes(
+        reference_file,
+        [fastq_file],
+        k=3,
+        min_coverage=80,
+        min_depth=10,
+        winner_takes_all=False
+    )
+
+    assert len(results) == 2
+
+    selected = detect_amr_genes(
+        reference_file,
+        [fastq_file],
+        k=3,
+        min_coverage=80,
+        min_depth=10,
+        winner_takes_all=True,
+        similarity_threshold=0.7
+    )
+
+    assert selected == [
+        {
+            "gene_id": "gene1",
+            "coverage": 100.0,
+            "mean_depth": 20.0
+        }
+    ]

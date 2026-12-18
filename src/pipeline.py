@@ -3,13 +3,16 @@ from src.kmer_index import KmerIndex
 from src.reads import parse_fastq
 from src.matching import match_reads
 from src.coverage import CoverageTracker
+from src.variant_selection import select_variants
 import math
 
 def detect_amr_genes(reference_file, fastq_files,
                      k = 19,
                      min_match_fraction = 0.5,
                      min_coverage = 95.0,
-                     min_depth = 10):
+                     min_depth = 10,
+                    winner_takes_all = False,
+                    similarity_threshold = 0.8):
 
     """running all the individual components for detection"""
 
@@ -68,6 +71,15 @@ def detect_amr_genes(reference_file, fastq_files,
 
     # sorting the list according to coverage and then mean_depth if coverage is the same
     results.sort(key=lambda x: (x["coverage"], x["mean_depth"]), reverse=True)
+
+    if winner_takes_all:
+        results = select_variants(
+            results,
+            reference_genes,
+            k=k,
+            similarity_threshold=similarity_threshold
+            )
+
 
     return results
 
